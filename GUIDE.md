@@ -1,22 +1,22 @@
-# QuestLog × Envelope Addon
+# QuestLog Ã— Envelope Addon
 
-Compatibility addon between **Questlog** and **Envelope** for Minecraft **1.21.1**.
+Compatibility addon for **Envelope**, **Questlog**, **FTB Quests** and **Ember’s Questing** for Minecraft **1.21.1**.
 
 Current target:
 
 - Java 21
 - Fabric + NeoForge
-- Questlog 3.3.2
-- Envelope 0.7.5
+- Envelope 0.8.2
+- Questlog 3.5.5, FTB Quests 2101.1.39 or Ember’s Questing 1.11.0
 - Gradle 9.5.0
 
-The addon keeps Questlog as the quest system and Envelope as the physical mail system. Quest progression is driven through Questlog's native objective/reward model, while visible mail deliveries use Envelope's mail, addressing, mailbox, and pigeon behavior.
+Envelope handles physical mail. Install any supported quest mod to add its mail tasks and rewards.
 
 See [`SYNTHESIS.md`](SYNTHESIS.md) for the technical architecture and [`TESTING.md`](TESTING.md) for the release regression matrix.
 
 ## Installation
 
-Install the jar matching your loader together with the matching Minecraft 1.21.1 versions of Questlog and Envelope and their normal dependencies.
+Install the jar matching your loader together with the matching Minecraft 1.21.1 version of Envelope, your quest mod, and their normal dependencies.
 
 ### Ember's Text API (optional)
 
@@ -34,10 +34,52 @@ Received letters retain Envelope's native wrapping and hover/click behavior.
 
 Do not install both addon jars at the same time:
 
-- Fabric: use the Fabric addon jar and Fabric builds of Questlog/Envelope.
-- NeoForge: use the NeoForge addon jar and NeoForge builds of Questlog/Envelope.
+- Fabric: use the Fabric addon jar and Fabric builds of Envelope and your quest mod.
+- NeoForge: use the NeoForge addon jar and NeoForge builds of Envelope and your quest mod.
 
 CI build artifacts contain both loader-specific jars. Tagged releases are configured to publish the verified distributable jars as GitHub release assets.
+
+## FTB Quests
+
+Add an **Envelope Letter** or **Envelope Package** reward in edit mode. In
+the reward settings, paste a JSON object into **Mail definition (JSON)**.
+Use the letter or package fields below without the Questlog `type` field.
+
+Add **Mail Sent** to count successful player dispatches.
+Add **Mail Received**, copy its **task ID**, and use
+`ftbquests:<lowercase task ID>` as the reward’s `grants_quest` marker.
+The ID identifies the task rather than the parent quest. The task earns one
+unit when its team can start it and any preceding tasks are complete.
+
+## Ember’s Questing
+
+Put the letter or package options in the reward’s `mail` object:
+
+```json
+{
+  "type": "questlog_envelope:letter",
+  "mail": {
+    "title": "Guild invitation",
+    "text": "Your next assignment is ready.",
+    "grants_quest": "embersquesting:guild_invitation"
+  }
+}
+```
+
+In the quest’s task list, add a mail task with the same marker:
+
+```json
+{ "type": "questlog_envelope:mail_received", "marker": "embersquesting:guild_invitation", "count": 1 }
+```
+
+For outgoing mail, use task type `questlog_envelope:mail_sent` with an optional `count`.
+For a package, use reward type `questlog_envelope:package` and the package
+fields below. Edit these reward definitions in the quest JSON.
+
+For both integrations, `magic_circle: true` delays `grants_quest` until
+circle activation. Use `signature_grants_quest` with an enabled signature
+when signing should progress a task. Omit `grants_quest` when signing is the
+only trigger. If you set both fields, each trigger is a separate event.
 
 ## Questlog editor integration
 
@@ -99,7 +141,7 @@ A native Envelope wax seal can be selected from built-in letters, numbers, and e
 Use **Signature** beneath the magic-circle settings to place a signature, then click or drag it
 on the letter. Its contextual controls appear alongside the ordinary sender, title
 and reward settings; clicking elsewhere on the paper restores the circle/seal controls.
-Set the ink color (`#RRGGBB`), size (8–28), and optional compact rectangular frame.
+Set the ink color (`#RRGGBB`), size (8â€“28), and optional compact rectangular frame.
 Drag the gold bottom-right handle vertically to resize; hold Shift while moving to
 snap to a four-pixel grid. Reset restores placement and size; Remove deletes the signature.
 

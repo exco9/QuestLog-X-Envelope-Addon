@@ -93,5 +93,12 @@
   "questlog_envelope.editor.signature.command_hint": "/say Signed by @s",
   "questlog_envelope.editor.signature.command_help": "Runs once as the recipient after server confirmation. @s selects the signer.",
   "questlog_envelope.editor.magic_circle.magic_color_hint": "Circle color after activation (#RRGGBB)",
-  "questlog_envelope.editor.letter.ember_preview": "Ember preview: %s"
+  "questlog_envelope.editor.letter.ember_preview": "Ember preview: %s",
+  "ftbquests.reward.questlog_envelope.letter": "Envelope Letter",
+  "ftbquests.reward.questlog_envelope.package": "Envelope Package",
+  "ftbquests.task.questlog_envelope.mail_sent": "Mail Sent",
+  "ftbquests.task.questlog_envelope.mail_received": "Mail Received",
+  "questlog_envelope.ftb.mail_definition": "Mail definition (JSON)",
+  "questlog_envelope.reward.letter": "Envelope Letter",
+  "questlog_envelope.reward.package": "Envelope Package"
 }

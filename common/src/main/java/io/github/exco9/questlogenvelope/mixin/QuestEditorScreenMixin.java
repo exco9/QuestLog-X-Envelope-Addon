@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Adds compact Envelope-specific editor entry points without replacing Questlog's editor. */
-@Mixin(value = QuestEditorScreen.class, remap = false)
+@Mixin(targets = "org.infernalstudios.questlog.client.gui.screen.QuestEditorScreen", remap = false)
 public abstract class QuestEditorScreenMixin extends Screen {
     @Shadow(remap = false)
     String editingType;

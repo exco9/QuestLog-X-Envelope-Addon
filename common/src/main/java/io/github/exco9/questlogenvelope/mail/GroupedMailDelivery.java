@@ -1,7 +1,6 @@
 package io.github.exco9.questlogenvelope.mail;
 
 import io.github.mortuusars.envelope.Envelope;
-import io.github.mortuusars.envelope.world.item.component.Id;
 import io.github.mortuusars.envelope.world.item.component.mail.log.DeliveryRecord;
 import io.github.mortuusars.envelope.world.item.mail.Mail;
 import io.github.mortuusars.envelope.world.mail.address.type.PlayerAddress;
@@ -78,6 +77,7 @@ public final class GroupedMailDelivery {
         boolean complete;
         try {
             complete = data.deliver(reference.batch(), reference.attempt(), mail -> {
+                Mail.setRecipient(mail, recipient);
                 ItemStack fallback = mail.copy();
                 if (direct) QuestMailMarker.markDirectPlayerDrop(mail);
                 var individual = new Delivery(original.getId(), original.getOwner(),
@@ -97,10 +97,9 @@ public final class GroupedMailDelivery {
     }
 
     public static boolean dropAt(MailDropOffContext context, ItemStack mail, PlayerAddress recipient) {
-        ItemStack delivered = Mail.asDelivered(mail.copyWithCount(1));
+        ItemStack delivered = Mail.asDelivered(Mail.setRecipient(mail.copyWithCount(1), recipient));
         QuestMailMarker.clearDirectPlayerDrop(delivered);
         Mail.writeToLog(delivered, DeliveryRecord.arrivedTo(recipient));
-        Mail.setId(delivered, Id.create(context.getLevel()));
         BlockPos position = context.getDelivery().getRoute().getRecipientPos()
                 .orElseGet(() -> context.getDelivery().getRoute().getRecipientAscendPos()
                         .map(pos -> pos.below(8)).orElse(BlockPos.ZERO));

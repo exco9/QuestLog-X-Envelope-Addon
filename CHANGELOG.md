@@ -1,8 +1,14 @@
 # Changelog
 
-All notable changes to QuestLog × Envelope Addon are documented here.
+All notable changes to QuestLog Ã— Envelope Addon are documented here.
 
 The project follows Semantic Versioning for published releases where practical.
+
+## [0.2.0]
+
+- Add FTB Quests and Ember’s Questing integrations for letter and package rewards, sent and received mail tasks, and letter actions.
+- Make quest mods optional and update the Minecraft 1.21.1 dependency pins for Envelope and Questlog.
+- Allow a signed letter to advance a mail task through `signature_grants_quest`.
 
 ## [0.1.2] - 2026-10-06
 

@@ -111,15 +111,13 @@ public final class SealSelection {
         }
 
         ResourceKey<SealSymbol> symbolKey = ResourceKey.create(Envelope.Registries.SEAL_SYMBOL, id);
-        Holder<SealSymbol> symbol = SealSymbol.get(minecraft.level.registryAccess(), symbolKey).orElse(null);
+        Holder<SealSymbol> symbol = minecraft.level.registryAccess().lookupOrThrow(Envelope.Registries.SEAL_SYMBOL).get(symbolKey).orElse(null);
         if (symbol == null) {
             return;
         }
 
-        Holder<SealMaterial> material = SealMaterial.getOrThrow(
-                minecraft.level.registryAccess(),
-                SealMaterial.RED_WAX
-        );
-        RENDERER.render(new Seal(material, symbol, Component.empty()), graphics, x, y);
+        Holder<SealMaterial> material = minecraft.level.registryAccess().lookupOrThrow(Envelope.Registries.SEAL_MATERIAL)
+                .getOrThrow(SealMaterial.RED_WAX);
+        RENDERER.render(new Seal(material, symbol, Component.empty(), java.util.Optional.empty(), java.util.Optional.empty()), graphics, x, y);
     }
 }

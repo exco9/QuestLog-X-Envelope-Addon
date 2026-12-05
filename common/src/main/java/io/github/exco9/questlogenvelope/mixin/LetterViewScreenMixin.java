@@ -9,7 +9,6 @@ import io.github.exco9.questlogenvelope.mail.QuestMagicCircle;
 import io.github.exco9.questlogenvelope.network.MagicCircleNetworking;
 import io.github.exco9.questlogenvelope.network.SignatureNetworking;
 import io.github.mortuusars.envelope.client.gui.screen.LetterViewScreen;
-import io.github.mortuusars.envelope.util.ItemAndStack;
 import io.github.mortuusars.envelope.world.item.LetterItem;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -42,9 +41,13 @@ public abstract class LetterViewScreenMixin {
     @Unique
     private static final long QUESTLOG_ENVELOPE$ACTIVATION_FLASH_MS = 550L;
 
-    @Shadow(remap = false)
-    @Final
-    protected ItemAndStack<LetterItem> letter;
+    @Unique
+    private ItemStack questlogEnvelope$letterStack;
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void questlogEnvelope$captureLetter(ItemStack letter, InteractionHand hand, CallbackInfo ci) {
+        this.questlogEnvelope$letterStack = letter;
+    }
 
     @Shadow(remap = false)
     @Final
@@ -91,14 +94,14 @@ public abstract class LetterViewScreenMixin {
             float partialTick,
             CallbackInfo ci
     ) {
-        LetterSignature signature = LetterSignature.read(this.letter.getItemStack());
+        LetterSignature signature = LetterSignature.read(this.questlogEnvelope$letterStack);
         long signatureNow = Util.getMillis();
         boolean signed = questlogEnvelope$isSignatureSigned(signature);
         this.questlogEnvelope$writing.observeSigned(signatureNow, signed);
         if (this.questlogEnvelope$writing.shouldCommit(signatureNow)) {
             if (questlogEnvelope$isCurrentLetter(signature)) {
                 SignatureNetworking.sign(this.hand, signature,
-                        SignatureActions.getActionId(this.letter.getItemStack()).map(UUID::toString).orElse(""));
+                        SignatureActions.getActionId(this.questlogEnvelope$letterStack).map(UUID::toString).orElse(""));
                 this.questlogEnvelope$writing.requested(signatureNow);
             } else {
                 this.questlogEnvelope$writing.reset();
@@ -114,14 +117,14 @@ public abstract class LetterViewScreenMixin {
                 this.questlogEnvelope$writing.magicProgress(signatureNow),
                 this.questlogEnvelope$writing.particleProgress(signatureNow), signatureNow);
         if (signature.enabled() && signatureBox.contains(mouseX, mouseY)
-                && (!QuestMagicCircle.has(this.letter.getItemStack()) || !questlogEnvelope$isInsideCircle(mouseX, mouseY))
+                && (!QuestMagicCircle.has(this.questlogEnvelope$letterStack) || !questlogEnvelope$isInsideCircle(mouseX, mouseY))
                 && !this.questlogEnvelope$writing.isWriting(signatureNow)) {
             String hint = signed ? "signed" : this.questlogEnvelope$writing.isPending(signatureNow) ? "pending"
                     : questlogEnvelope$isCurrentLetter(signature) ? "write_hint" : "hold_hint";
             graphics.renderTooltip(Minecraft.getInstance().font,
                     Component.translatable("questlog_envelope.signature." + hint), mouseX, mouseY);
         }
-        Optional<UUID> actionId = QuestMagicCircle.getActionId(this.letter.getItemStack());
+        Optional<UUID> actionId = QuestMagicCircle.getActionId(this.questlogEnvelope$letterStack);
         if (actionId.isEmpty()) {
             questlogEnvelope$resetAllState();
             return;
@@ -188,7 +191,7 @@ public abstract class LetterViewScreenMixin {
         }
 
         long elapsed = Math.max(0L, now - this.questlogEnvelope$holdStartedAt);
-        int holdMillis = QuestMagicCircle.getHoldMillis(this.letter.getItemStack());
+        int holdMillis = QuestMagicCircle.getHoldMillis(this.questlogEnvelope$letterStack);
         float progress = Math.min(1.0F, elapsed / (float) holdMillis);
 
         MagicCircleTexture.renderTintedFill(
@@ -220,7 +223,7 @@ public abstract class LetterViewScreenMixin {
         }
 
         // Circle actions retain priority if the two decorations overlap.
-        if (QuestMagicCircle.has(this.letter.getItemStack()) && questlogEnvelope$isInsideCircle(mouseX, mouseY)) {
+        if (QuestMagicCircle.has(this.questlogEnvelope$letterStack) && questlogEnvelope$isInsideCircle(mouseX, mouseY)) {
             if (this.hand == null || QuestMagicCircle.isActivated(questlogEnvelope$circleStack())
                     || this.questlogEnvelope$activationSent) return;
             this.questlogEnvelope$holdingCircle = true;
@@ -229,7 +232,7 @@ public abstract class LetterViewScreenMixin {
             return;
         }
 
-        LetterSignature signature = LetterSignature.read(this.letter.getItemStack());
+        LetterSignature signature = LetterSignature.read(this.questlogEnvelope$letterStack);
         if (signature.enabled() && SignatureRenderer.bounds(Minecraft.getInstance().font, signature,
                 this.leftPos + 17, this.topPos + 21).contains(mouseX, mouseY)) {
             if (questlogEnvelope$isCurrentLetter(signature)
@@ -251,12 +254,12 @@ public abstract class LetterViewScreenMixin {
                 && player.getItemInHand(this.hand).getItem() instanceof LetterItem
                 && LetterSignature.read(player.getItemInHand(this.hand)).equals(signature)
                 && SignatureActions.getActionId(player.getItemInHand(this.hand))
-                        .equals(SignatureActions.getActionId(this.letter.getItemStack()));
+                        .equals(SignatureActions.getActionId(this.questlogEnvelope$letterStack));
     }
 
     @Unique
     private boolean questlogEnvelope$isSignatureSigned(LetterSignature signature) {
-        if (LetterSignature.isSigned(this.letter.getItemStack())) return true;
+        if (LetterSignature.isSigned(this.questlogEnvelope$letterStack)) return true;
         return questlogEnvelope$isCurrentLetter(signature)
                 && LetterSignature.isSigned(Minecraft.getInstance().player.getItemInHand(this.hand));
     }
@@ -275,25 +278,25 @@ public abstract class LetterViewScreenMixin {
         var player = Minecraft.getInstance().player;
         if (player != null && this.hand != null) {
             ItemStack held = player.getItemInHand(this.hand);
-            var id = QuestMagicCircle.getActionId(this.letter.getItemStack());
+            var id = QuestMagicCircle.getActionId(this.questlogEnvelope$letterStack);
             if (id.isPresent() && id.equals(QuestMagicCircle.getActionId(held))) return held;
         }
-        return this.letter.getItemStack();
+        return this.questlogEnvelope$letterStack;
     }
 
     @Unique
     private int questlogEnvelope$circleSize() {
-        return QuestMagicCircle.getSize(this.letter.getItemStack());
+        return QuestMagicCircle.getSize(this.questlogEnvelope$letterStack);
     }
 
     @Unique
     private int questlogEnvelope$circleX() {
-        return this.leftPos + 17 + QuestMagicCircle.getXOffset(this.letter.getItemStack());
+        return this.leftPos + 17 + QuestMagicCircle.getXOffset(this.questlogEnvelope$letterStack);
     }
 
     @Unique
     private int questlogEnvelope$circleY() {
-        return this.topPos + 21 + QuestMagicCircle.getYOffset(this.letter.getItemStack());
+        return this.topPos + 21 + QuestMagicCircle.getYOffset(this.questlogEnvelope$letterStack);
     }
 
     @Unique

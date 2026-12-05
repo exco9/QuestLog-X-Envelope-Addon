@@ -2,6 +2,7 @@ package io.github.exco9.questlogenvelope.mail;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -23,10 +24,16 @@ public final class SignatureActions {
     }
 
     public static void attach(ItemStack stack, ServerPlayer recipient, @Nullable String command) {
-        if (!LetterSignature.read(stack).enabled() || command == null || command.isBlank()) return;
+        attach(stack, recipient, null, command);
+    }
+
+    public static void attach(ItemStack stack, ServerPlayer recipient, @Nullable ResourceLocation marker,
+                              @Nullable String command) {
+        String actionCommand = command == null || command.isBlank() ? null : command.trim();
+        if (!LetterSignature.read(stack).enabled() || (marker == null && actionCommand == null)) return;
         UUID id = UUID.randomUUID();
         MagicCircleSavedData.getSignatures(recipient.serverLevel())
-                .register(id, recipient.getUUID(), null, command.trim());
+                .register(id, recipient.getUUID(), marker, actionCommand);
         attachId(stack, id);
     }
 

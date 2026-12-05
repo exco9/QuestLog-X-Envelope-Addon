@@ -1,5 +1,6 @@
 package io.github.exco9.questlogenvelope.quest;
 
+import io.github.exco9.questlogenvelope.compat.MailQuestEvents;
 import io.github.exco9.questlogenvelope.mail.PendingQuestMailSavedData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -19,7 +20,7 @@ public final class QuestMailUnlocker {
     public static void applyPending(ServerPlayer player) {
         PendingQuestMailSavedData data = PendingQuestMailSavedData.get(mailDataLevel(player));
         for (ResourceLocation questId : data.getQuestIds(player.getScoreboardName())) {
-            applyPending(player, questId);
+            if (!MailQuestEvents.externalMarker(questId)) applyPending(player, questId);
         }
     }
 

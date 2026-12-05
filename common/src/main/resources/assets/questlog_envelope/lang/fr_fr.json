@@ -93,5 +93,12 @@
   "questlog_envelope.editor.signature.command_hint": "/say Signé par @s",
   "questlog_envelope.editor.signature.command_help": "Exécutée une seule fois par le destinataire après confirmation serveur. @s désigne le signataire.",
   "questlog_envelope.editor.magic_circle.magic_color_hint": "Couleur du cercle après activation (#RRGGBB)",
-  "questlog_envelope.editor.letter.ember_preview": "Aperçu Ember : %s"
+  "questlog_envelope.editor.letter.ember_preview": "Aperçu Ember : %s",
+  "ftbquests.reward.questlog_envelope.letter": "Lettre Envelope",
+  "ftbquests.reward.questlog_envelope.package": "Colis Envelope",
+  "ftbquests.task.questlog_envelope.mail_sent": "Courrier envoyé",
+  "ftbquests.task.questlog_envelope.mail_received": "Courrier reçu",
+  "questlog_envelope.ftb.mail_definition": "Définition du courrier (JSON)",
+  "questlog_envelope.reward.letter": "Lettre Envelope",
+  "questlog_envelope.reward.package": "Colis Envelope"
 }

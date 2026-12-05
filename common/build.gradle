@@ -9,7 +9,12 @@ dependencies {
     // Compile common integration code against the NeoForge distributions.
     // Runtime distributions are supplied by the loader-specific projects.
     modCompileOnly("maven.modrinth:ufQYCY6N:${rootProject.questlog_neoforge_version_id}") { transitive = false }
-    modCompileOnly("curse.maven:envelope-1281170:${rootProject.envelope_neoforge_file_id}") { transitive = false }
+    modCompileOnly("maven.modrinth:envelope:${rootProject.envelope_neoforge_version_id}") { transitive = false }
+
+    modCompileOnly("io.github.mortuusars.mortaar:mortaar-1.21.1-neoforge:1.7.2") { transitive = false }
+    modCompileOnly("dev.ftb.mods:ftb-quests-neoforge:${rootProject.ftb_quests_version}") { transitive = false }
+    modCompileOnly("dev.ftb.mods:ftb-library-neoforge:${rootProject.ftb_library_version}") { transitive = false }
+    modCompileOnly("dev.tysontheember.embersquesting:embersquesting-neoforge-1.21.1:${rootProject.embers_questing_version}") { transitive = false }
 
     compileOnly "org.jetbrains:annotations:26.0.2-1"
 

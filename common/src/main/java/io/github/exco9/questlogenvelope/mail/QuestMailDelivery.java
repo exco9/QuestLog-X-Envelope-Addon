@@ -1,6 +1,6 @@
 package io.github.exco9.questlogenvelope.mail;
 
-import io.github.exco9.questlogenvelope.quest.QuestMailUnlocker;
+import io.github.exco9.questlogenvelope.compat.MailQuestEvents;
 import io.github.mortuusars.envelope.Envelope;
 import io.github.mortuusars.envelope.world.entity.Pigeon;
 import io.github.mortuusars.envelope.world.item.component.Id;
@@ -102,11 +102,12 @@ public final class QuestMailDelivery {
             PlayerAddress recipient
     ) {
         ServerLevel level = service.getLevel();
-        DeliveryRoute route = DeliveryRoute.build(level, sender, recipient);
+        Pigeon pigeon = Pigeon.createService(level);
+        DeliveryRoute route = DeliveryRoute.build(level, sender, recipient, pigeon);
         BlockPos fallbackPos = route.getRecipientPos().orElse(player.blockPosition());
 
         Mail.writeToLog(mail, DeliveryRecord.sentFrom(sender));
-        startVisibleApproachDelivery(service, player, mail, sender, recipient, route, fallbackPos);
+        startVisibleApproachDelivery(player, mail, sender, recipient, pigeon, route, fallbackPos);
     }
 
     private static void startDirectPlayerDelivery(
@@ -122,64 +123,39 @@ public final class QuestMailDelivery {
         AddressLocation recipientLocation = AddressLocation.exact(recipientPos);
         Optional<BlockPos> hubPos = DeliveryRoute.getHubPosition(senderLocation, recipientLocation);
 
+        Pigeon pigeon = Pigeon.createService(level);
+        double speed = pigeon.getCourierProperties().travelSpeed();
         DeliveryRoute route = new DeliveryRoute(
                 senderLocation,
                 recipientLocation,
                 senderLocation.getPosition(),
                 senderLocation.ascendTowards(level, hubPos),
-                TravelDuration.basedOnDistance(senderLocation.getDistanceTo(level, hubPos)),
+                TravelDuration.basedOnDistance(senderLocation.getDistanceTo(level, hubPos), speed),
                 hubPos,
-                TravelDuration.basedOnDistance(recipientLocation.getDistanceTo(level, hubPos)),
+                TravelDuration.basedOnDistance(recipientLocation.getDistanceTo(level, hubPos), speed),
                 recipientLocation.ascendTowards(level, hubPos),
                 Optional.of(recipientPos)
         );
 
         QuestMailMarker.markDirectPlayerDrop(mail);
         Mail.writeToLog(mail, DeliveryRecord.sentFrom(sender));
-        startVisibleApproachDelivery(service, player, mail, sender, recipient, route, recipientPos);
+        startVisibleApproachDelivery(player, mail, sender, recipient, pigeon, route, recipientPos);
     }
 
     private static void startVisibleApproachDelivery(
-            MailService service,
-            ServerPlayer player,
-            ItemStack mail,
-            Address sender,
-            PlayerAddress recipient,
-            DeliveryRoute route,
-            BlockPos fallbackSpawnTarget
+            ServerPlayer player, ItemStack mail, Address sender, PlayerAddress recipient,
+            Pigeon pigeon, DeliveryRoute route, BlockPos fallbackSpawnTarget
     ) {
-        ServerLevel level = service.getLevel();
-
-        service.getDeliveryManager().start(
-                Delivery.draft()
-                        .deliver(mail)
-                        .from(sender)
-                        .to(recipient)
-                        .owner(player)
-                        // The route is already known and the courier is spawned on
-                        // the recipient side, so skip the long service/hub travel.
-                        .startAtPhase(DeliveryPhase.APPROACHING_RECIPIENT),
-                delivery -> {
-                    delivery.setRoute(route);
-
-                    Pigeon pigeon = Pigeon.createService(level);
-                    BlockPos spawnPos = route.getRecipientAscendPos()
-                            .orElseGet(() -> fallbackSpawnTarget.above(8));
-                    pigeon.moveTo(
-                            spawnPos.getX() + 0.5,
-                            spawnPos.getY() + 0.5,
-                            spawnPos.getZ() + 0.5,
-                            player.getYRot(),
-                            0.0F
-                    );
-                    pigeon.startDelivery(delivery);
-
-                    if (!level.addFreshEntity(pigeon)) {
-                        throw new IllegalStateException("Failed to spawn Envelope service pigeon");
-                    }
-                    return pigeon;
-                }
-        );
+        ServerLevel level = player.server.overworld();
+        Delivery delivery = new Delivery(Id.create(level), Optional.of(player.getUUID()), sender, recipient,
+                mail, route, DeliveryPhase.APPROACHING_RECIPIENT, 0, false);
+        BlockPos spawnPos = route.getRecipientAscendPos().orElseGet(() -> fallbackSpawnTarget.above(8));
+        pigeon.moveTo(spawnPos.getX() + 0.5, spawnPos.getY() + 0.5, spawnPos.getZ() + 0.5,
+                player.getYRot(), 0.0F);
+        pigeon.startDelivery(delivery);
+        if (!level.addFreshEntity(pigeon)) {
+            throw new IllegalStateException("Failed to spawn Envelope service pigeon");
+        }
     }
 
     /**
@@ -194,10 +170,9 @@ public final class QuestMailDelivery {
 
     static boolean dropOneImmediately(ServerPlayer player, ItemStack mail) {
         PlayerAddress recipient = new PlayerAddress(player);
-        ItemStack delivered = Mail.asDelivered(mail.copyWithCount(1));
+        ItemStack delivered = Mail.asDelivered(Mail.setRecipient(mail.copyWithCount(1), recipient));
         QuestMailMarker.clearDirectPlayerDrop(delivered);
         Mail.writeToLog(delivered, DeliveryRecord.arrivedTo(recipient));
-        Mail.setId(delivered, Id.create(player.level()));
 
         if (player.drop(delivered, false) == null) return false;
         recordDelivered(player.getServer().overworld(), recipient.getString(), delivered);
@@ -215,7 +190,7 @@ public final class QuestMailDelivery {
 
             if (player != null) {
                 try {
-                    QuestMailUnlocker.applyPending(player, questId);
+                    MailQuestEvents.applyPending(player, questId);
                 } catch (RuntimeException exception) {
                     // Physical delivery already succeeded. Keep its persisted marker,
                     // without making the courier replay the same physical item.
@@ -235,7 +210,7 @@ public final class QuestMailDelivery {
                 senderId
         );
 
-        return ServiceAddress.get(service.getLevel().registryAccess(), key).map(Address.class::cast).orElseGet(() -> {
+        return ServiceAddress.get(key, service.getLevel().registryAccess()).map(Address.class::cast).orElseGet(() -> {
             Envelope.LOGGER.warn(
                     "Questlog Envelope sender service '{}' is not registered; using Envelope mail service instead.",
                     senderId

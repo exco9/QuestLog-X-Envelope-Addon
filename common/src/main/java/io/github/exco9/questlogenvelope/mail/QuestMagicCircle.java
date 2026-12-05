@@ -1,5 +1,6 @@
 package io.github.exco9.questlogenvelope.mail;
 
+import io.github.exco9.questlogenvelope.compat.MailQuestEvents;
 import io.github.mortuusars.envelope.Envelope;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.component.DataComponents;
@@ -264,7 +265,7 @@ public final class QuestMagicCircle {
 
         PendingQuestMailSavedData.get(player.getServer().overworld())
                 .record(player.getScoreboardName(), questId);
-        QuestMailUnlockerBridge.apply(player, questId);
+        MailQuestEvents.applyPending(player, questId);
     }
 
     private static void executeCommand(ServerPlayer player, @Nullable String configuredCommand) {
@@ -415,15 +416,5 @@ public final class QuestMagicCircle {
             boolean activated,
             int magicColor
     ) {
-    }
-
-    /** Keeps Questlog-specific progression out of the generic action runner. */
-    private static final class QuestMailUnlockerBridge {
-        private QuestMailUnlockerBridge() {
-        }
-
-        private static void apply(ServerPlayer player, ResourceLocation questId) {
-            io.github.exco9.questlogenvelope.quest.QuestMailUnlocker.applyPending(player, questId);
-        }
     }
 }

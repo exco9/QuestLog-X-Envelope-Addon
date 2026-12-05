@@ -146,7 +146,9 @@ jobs:
           environment: client | server
           changelog-file: platform-changelog.md
           dependencies: |
-            questlog(required){modrinth:ufQYCY6N}{curseforge:questlog}
+            ${{ steps.metadata.outputs.version == '0.1.2' && 'questlog(required){modrinth:ufQYCY6N}{curseforge:questlog}' || 'questlog(optional){modrinth:ufQYCY6N}{curseforge:questlog}' }}
+            ${{ matrix.loader == 'fabric' && 'ftbquests(optional){curseforge:ftb-quests-fabric}#(ignore:modrinth)' || 'ftbquests(optional){curseforge:ftb-quests}#(ignore:modrinth)' }}
+            embersquesting(optional){modrinth:embers-questing}{curseforge:embers-questing}
             envelope(required){modrinth:bINSbhYK}{curseforge:1281170}
             ${{ matrix.loader == 'fabric' && 'fabric-api(required){modrinth:P7dR8mSH}{curseforge:306612}' || '' }}
           retry-attempts: 1

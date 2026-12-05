@@ -35,14 +35,28 @@ side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="questlog"
-type="required"
-versionRange="[3.3.2,)"
+type="optional"
+versionRange="[3.5.5,)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="envelope"
 type="required"
-versionRange="[0.7.5,)"
+versionRange="[0.8.2,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="ftbquests"
+type="optional"
+versionRange="[2101.1.39,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="embersquesting"
+type="optional"
+versionRange="[1.11.0,)"
 ordering="AFTER"
 side="BOTH"

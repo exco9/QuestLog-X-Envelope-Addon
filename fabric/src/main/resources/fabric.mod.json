@@ -18,6 +18,9 @@
     "questlog_envelope.mixins.json"
   ],
   "suggests": {
+    "questlog": ">=3.5.5",
+    "ftbquests": ">=2101.1.39",
+    "embersquesting": ">=1.11.0",
     "emberstextapi": ">=3.0.0"
   },
   "depends": {
@@ -25,7 +28,6 @@
     "fabric-api": "*",
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "questlog": "*",
-    "envelope": "*"
+    "envelope": ">=0.8.2"
   }
 }

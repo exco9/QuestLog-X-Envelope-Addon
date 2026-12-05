@@ -1,7 +1,7 @@
 package io.github.exco9.questlogenvelope.mixin;
 
-import io.github.exco9.questlogenvelope.quest.MailSentTracker;
-import io.github.mortuusars.envelope.world.entity.Pigeon;
+import io.github.exco9.questlogenvelope.compat.MailQuestEvents;
+import io.github.mortuusars.envelope.world.mail.delivery.PhysicalCourier;
 import io.github.mortuusars.envelope.world.mail.delivery.DeliveryDraft;
 import io.github.mortuusars.envelope.world.mail.delivery.DeliveryManager;
 import io.github.mortuusars.envelope.world.mail.address.type.BlockAddress;
@@ -15,19 +15,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = DeliveryManager.class, remap = false)
 public abstract class DeliveryManagerMixin {
     @Inject(
-            method = "start(Lio/github/mortuusars/envelope/world/entity/Pigeon;Lio/github/mortuusars/envelope/world/mail/delivery/DeliveryDraft;)V",
-            at = @At("HEAD"),
+            method = "start(Lio/github/mortuusars/envelope/world/mail/delivery/PhysicalCourier;Lio/github/mortuusars/envelope/world/mail/delivery/DeliveryDraft;)V",
+            at = @At("RETURN"),
             remap = false
     )
     private void questlogEnvelope$recordPlayerMail(
-            Pigeon pigeon,
+            PhysicalCourier courier,
             DeliveryDraft draft,
             CallbackInfo ci
     ) {
-        // Normal player mail leaves from a concrete mailbox address. Service
-        // deliveries created by this addon use startService/start(draft, factory)
-        // and therefore never enter this hook.
-        if (!(draft.getSender() instanceof BlockAddress)) {
+        if (courier.getCourierOrigin().isService() || !(draft.getSender() instanceof BlockAddress)) {
             return;
         }
 
@@ -39,7 +36,7 @@ public abstract class DeliveryManagerMixin {
                     .getPlayerList()
                     .getPlayer(owner);
             if (player != null) {
-                MailSentTracker.record(player, draft.getRecipient(), draft.getMail().copy());
+                MailQuestEvents.sent(player, draft.getRecipient(), draft.getMail().copy());
             }
         });
     }

@@ -1,7 +1,7 @@
 package io.github.exco9.questlogenvelope.mail;
 
 import io.github.mortuusars.envelope.Envelope;
-import io.github.mortuusars.envelope.world.item.Sealable;
+import io.github.mortuusars.envelope.world.item.SealableItem;
 import io.github.mortuusars.envelope.world.item.component.seal.Seal;
 import io.github.mortuusars.envelope.world.item.component.seal.SealMaterial;
 import io.github.mortuusars.envelope.world.item.component.seal.SealSymbol;
@@ -23,7 +23,7 @@ public final class QuestMailSeal {
             ItemStack mail,
             @Nullable ResourceLocation symbolId
     ) {
-        if (symbolId == null || !(mail.getItem() instanceof Sealable sealable)) {
+        if (symbolId == null || !(mail.getItem() instanceof SealableItem sealable)) {
             return mail;
         }
 
@@ -32,7 +32,7 @@ public final class QuestMailSeal {
                 symbolId
         );
 
-        Holder<SealSymbol> symbol = SealSymbol.get(player.level().registryAccess(), symbolKey).orElse(null);
+        Holder<SealSymbol> symbol = player.level().registryAccess().lookupOrThrow(Envelope.Registries.SEAL_SYMBOL).get(symbolKey).orElse(null);
         if (symbol == null) {
             Envelope.LOGGER.warn(
                     "Questlog Envelope seal symbol '{}' is not registered; sending mail without a seal.",
@@ -45,14 +45,12 @@ public final class QuestMailSeal {
             return mail;
         }
 
-        Holder<SealMaterial> material = SealMaterial.getOrThrow(
-                player.level().registryAccess(),
-                SealMaterial.RED_WAX
-        );
+        Holder<SealMaterial> material = player.level().registryAccess().lookupOrThrow(Envelope.Registries.SEAL_MATERIAL)
+                .getOrThrow(SealMaterial.RED_WAX);
 
         // Automated quest mail is not physically stamped by a player, so keep
         // the signature neutral. The visual/material/symbol are fully native Envelope.
-        Seal seal = new Seal(material, symbol, Component.empty());
+        Seal seal = new Seal(material, symbol, Component.empty(), java.util.Optional.empty(), java.util.Optional.empty());
         return sealable.seal(player.level(), mail, seal);
     }
 }

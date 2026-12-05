@@ -26,7 +26,7 @@ dependencies {
     neoForge "net.neoforged:neoforge:${rootProject.neoforge_version}"
 
     modImplementation("maven.modrinth:ufQYCY6N:${rootProject.questlog_neoforge_version_id}") { transitive = false }
-    modImplementation("curse.maven:envelope-1281170:${rootProject.envelope_neoforge_file_id}") { transitive = false }
+    modImplementation("maven.modrinth:envelope:${rootProject.envelope_neoforge_version_id}") { transitive = false }
 
     modImplementation "me.shedaniel.cloth:cloth-config-neoforge:${rootProject.cloth_config_version}"
     modImplementation "maven.modrinth:triggers:${rootProject.triggers_version}-neoforge"
