@@ -63,4 +63,5 @@ jobs:
     uses: ./.github/workflows/publish-platforms.yml
     with:
       release_tag: ${{ github.ref_name }}
+      platform: ${{ github.ref_name == 'v0.2.0' && 'curseforge' || 'both' }}
     secrets: inherit
